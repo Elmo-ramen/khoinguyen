@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Không gian làm việc Khôi Nguyên</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: thanh chọn phương án ở trên; mỗi phương án có chuỗi cấp bậc, khung Wework giả định và điểm mạnh/yếu */
+:root{
+  --bg:#f3f6fb; --surface:#ffffff; --surface2:#eaf0f9; --line:#d6e0ee;
+  --fg:#14233b; --muted:#5a6b85; --accent:#1f6feb; --accent-soft:#dce9ff;
+  --good:#0f8a5f; --good-soft:#d9f3e8; --bad:#c9364a; --bad-soft:#fbe1e5;
+  --wait:#6c4fd6; --wait-soft:#e8e2fb; --side:#1b2f55; --side-fg:#cfdcf5; --side-hl:#2f5bb7;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1b30; --surface:#16263f; --surface2:#1d3050; --line:#2a4068;
+  --fg:#e6eefc; --muted:#98aac8; --accent:#5b9bff; --accent-soft:#1c3a6e;
+  --good:#4fd1a0; --good-soft:#12382f; --bad:#ff8a9a; --bad-soft:#41202b;
+  --wait:#b3a0ff; --wait-soft:#2b2658; --side:#0c1730; --side-fg:#b9c9e8; --side-hl:#2f5bb7;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1b30; --surface:#16263f; --surface2:#1d3050; --line:#2a4068;
+  --fg:#e6eefc; --muted:#98aac8; --accent:#5b9bff; --accent-soft:#1c3a6e;
+  --good:#4fd1a0; --good-soft:#12382f; --bad:#ff8a9a; --bad-soft:#41202b;
+  --wait:#b3a0ff; --wait-soft:#2b2658; --side:#0c1730; --side-fg:#b9c9e8; --side-hl:#2f5bb7;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:1180px;margin:0 auto}
+header.top{padding:28px 0 8px;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(22px,3.4vw,32px);line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 0;max-width:66ch}
+.tb{display:flex;gap:8px}
+.tb button,.tabs button,.vw button{font:inherit;cursor:pointer}
+.tb button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:7px 12px}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;margin-top:8px;
+  display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{white-space:nowrap;border:1px solid transparent;background:transparent;color:var(--muted);padding:8px 14px;border-radius:8px;font-weight:500}
+.tabs button:hover{background:var(--surface2)}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sep{width:1px;background:var(--line);margin:4px 6px;flex:none}
+main{padding-top:22px}
+.opt{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.opt{grid-template-columns:minmax(0,1fr)}}
+.ph{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.ph h2{margin:0;font-size:22px}
+.tag{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lead{color:var(--muted);margin:0 0 14px;max-width:70ch}
+/* chuỗi cấp bậc */
+.chain{display:flex;gap:0;flex-wrap:wrap;margin:0 0 16px;align-items:stretch}
+.lv{background:var(--surface);border:1px solid var(--line);padding:8px 12px;min-width:0;flex:1 1 150px}
+.lv small{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lv b{display:block;font-size:14px;font-weight:600}
+.lv:first-child{border-radius:10px 0 0 10px}
+.lv:last-child{border-radius:0 10px 10px 0}
+.lv+.lv{margin-left:-1px}
+@media(max-width:700px){.lv,.lv:first-child,.lv:last-child{border-radius:0;flex-basis:100%}.lv+.lv{margin-left:0;margin-top:-1px}.lv:first-child{border-radius:10px 10px 0 0}.lv:last-child{border-radius:0 0 10px 10px}}
+.vw{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.vw button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:4px 12px;font-size:13px}
+.vw button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+/* khung Wework giả định */
+.win{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 6px 24px rgba(20,35,59,.08)}
+.wbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--surface2);border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.wbody{display:grid;grid-template-columns:minmax(150px,215px) minmax(0,1fr);min-height:340px}
+@media(max-width:560px){.wbody{grid-template-columns:minmax(0,1fr)}}
+.side{background:var(--side);color:var(--side-fg);padding:12px 8px;font-size:13px}
+.side .it{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .it.hl{background:var(--side-hl);color:#fff;font-weight:600}
+.side .it.d{text-transform:uppercase;font-size:11px;letter-spacing:.06em;opacity:.75;margin-top:10px;padding-left:8px}
+.side .it.d:first-child{margin-top:0}
+.ic{width:16px;height:16px;border-radius:50%;background:#7fa6ee;flex:none;color:#fff;font-size:9px;display:grid;place-items:center;font-weight:700}
+.main{padding:14px;min-width:0}
+.mh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
+.mh b{font-size:15px}
+.mh span{font-size:12px;color:var(--muted)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.gr td{background:var(--surface2);font-weight:600;font-size:12.5px}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.wait{background:var(--wait-soft);color:var(--wait)}
+.pill.run{background:var(--accent-soft);color:var(--accent)}
+.note{font-size:12px;color:var(--muted);margin:10px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card+.card{margin-top:12px}
+.card h3{margin:0 0 8px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.card ul{margin:0;padding-left:0;list-style:none;display:grid;gap:7px}
+.card li{padding-left:22px;position:relative}
+.card li::before{content:"";position:absolute;left:2px;top:.55em;width:10px;height:10px;border-radius:50%}
+.pro li::before{background:var(--good)}
+.con li::before{background:var(--bad)}
+.card p{margin:0}
+.cmp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.cmp td,.cmp th{padding:10px 10px}
+.cmp td:first-child{font-weight:600}
+.dots{display:inline-flex;gap:4px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.cmp tr:last-child td{border-bottom:0}
+.rec{background:var(--accent-soft)}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.mini{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;margin:12px 0}
+.mini .r{display:flex;gap:8px;align-items:center;padding:3px 0}
+.cb{width:14px;height:14px;border:1.5px solid var(--muted);border-radius:3px;flex:none}
+.cb.x{background:var(--good);border-color:var(--good)}
+.ex{font-size:12px;color:var(--muted)}
+/* kiến trúc phân tầng */
+.stair{display:grid;gap:10px;margin:14px 0 18px}
+.st{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.st:nth-child(2){margin-left:2.5%}.st:nth-child(3){margin-left:5%}.st:nth-child(4){margin-left:7.5%}.st:nth-child(5){margin-left:10%}
+.st .nm small{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.st .nm b{font-size:16px}
+.st .lbl{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;display:block}
+.st p{margin:0;font-size:14px}
+.st .eg{background:var(--accent-soft);border-radius:6px;padding:2px 8px;display:inline-block;font-weight:600}
+@media(max-width:760px){.st{grid-template-columns:minmax(0,1fr);margin-left:0!important}}
+.dia{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.dia text.lv{fill:var(--fg);font-size:12.5px;font-weight:600}
+.dia svg{display:block;min-width:700px;width:100%;height:auto;font-family:var(--font)}
+.dia .bx{fill:var(--surface2);stroke:var(--line);stroke-width:1.2}
+.dia .bx.hl{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+.dia .bx.dim{fill:var(--surface);stroke-dasharray:4 3}
+.dia text{fill:var(--fg);font-size:12.5px}
+.dia text.dim{fill:var(--muted)}
+.dia text.hd{fill:var(--muted);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.dia path{fill:none;stroke:var(--line);stroke-width:1.5}
+.dia path.hl{stroke:var(--accent);stroke-width:2}
+.dleg{font-size:12px;color:var(--muted);margin:8px 2px 0}
+/* báo cáo giả định */
+.rep{margin-top:22px}
+.rf{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.rf span{font-size:12.5px;border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:5px 10px;color:var(--muted)}
+.rf span.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile small{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tile b{font-size:22px;font-variant-numeric:tabular-nums}
+.rgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+@media(max-width:800px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.rc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.rc h4{margin:0 0 8px;font-size:13px}
+.rc td.n{font-variant-numeric:tabular-nums;text-align:right}
+.rc th.n{text-align:right}
+.g{color:var(--good);font-weight:600}.v{color:var(--wait);font-weight:600}.r{color:var(--bad);font-weight:600}.b{color:var(--accent);font-weight:600}
+.donut{width:120px;height:120px;border-radius:50%;margin:6px auto 10px;position:relative}
+.donut::after{content:"";position:absolute;inset:26px;border-radius:50%;background:var(--surface)}
+.lg{display:grid;gap:4px;font-size:12.5px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:8px 0 0}
+.path span.a{color:var(--muted)}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Không gian làm việc trên Base Wework</h1>
+      <p class="sub">Các cách dựng khả dĩ cho Công ty TNHH Dịch vụ Tư vấn Khôi Nguyên Hà Nội. Tên khách hàng và nhân sự trong hình là dữ liệu ví dụ.</p>
+    </div>
+    <div class="tb"><button id="theme" type="button">Sáng / Tối</button></div>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Nội dung"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+// Cấp bậc Wework: Department (nhóm ở thanh bên) > Phòng ban hoặc Dự án > Nhóm công việc > Công việc > Việc con
+var LV=['Department','Phòng ban / Dự án','Nhóm công việc','Công việc'];
+var OPTS = [
+ {id:'pa1',name:'Mỗi khách một phòng ban',tag:'Phương án 1',
+  lead:'Mỗi khách hàng là một phòng ban. Bên trong chia nhóm công việc theo mảng việc, mỗi việc theo kỳ là một công việc.',
+  chain:['Khách hàng','Từng khách: An Phát','Mảng việc: Kế toán thuế','Việc theo kỳ: Kê khai GTGT T10'],
+  views:[{hl:1,board:{t:'An Phát',s:'Phòng ban',cols:['Công việc','Phụ trách','Hạn','Trạng thái'],
+   groups:[{g:'Kế toán thuế',rows:[['Kê khai GTGT tháng 10','Lan','20/11',['run','Đang làm']],['Thu hóa đơn đầu vào','Lan','15/11',['wait','Chờ khách']]]},
+           {g:'Báo cáo tài chính',rows:[['BCTC quý 3','Hải','30/11',['ok','Xong']]]}]}}],
+  tree:[['d','Khách hàng'],['p','An Phát'],['p','Bình Minh'],['p','Cát Tường'],['p','Đông Á'],['p','... thêm khách']],
+  when:'Ít khách (dưới khoảng 40), mỗi khách có nhiều việc riêng và cần xem trọn lịch sử một khách.',
+  pro:['Mở một phòng ban là thấy mọi thứ của khách đó','Phân quyền theo từng khách rất rõ','Báo cáo của phòng ban là báo cáo của khách'],
+  con:['Nhiều khách thì thanh bên rất dài','Muốn xem một nhân sự làm gì phải lọc qua nhiều phòng ban','Muốn biết ai đã hoàn thành bao nhiêu việc phải gom từ nhiều phòng ban']},
+ {id:'pa2',name:'Mỗi team một phòng ban',tag:'Phương án 2',
+  lead:'Mỗi team kế toán là một phòng ban. Mỗi nhân sự là một nhóm công việc, mỗi khách là một công việc.',
+  chain:['Khối kế toán','Từng team: Team 1','Từng nhân sự: Lan','Từng khách: An Phát'],
+  views:[{hl:1,board:{t:'Team kế toán 1',s:'Phòng ban',cols:['Khách hàng','Việc cần chú ý','Hạn','Trạng thái'],
+   groups:[{g:'Lan',rows:[['An Phát','Thiếu sao kê ngân hàng','20/11',['bad','Đang vướng']],['Bình Minh','Chờ khách ký BCTC','25/11',['wait','Chờ khách']]]},
+           {g:'Hải',rows:[['Cát Tường','Không có','28/11',['ok','Bình thường']]]}]}}],
+  tree:[['d','Khối kế toán'],['p','Team kế toán 1'],['p','Team kế toán 2'],['p','Team kế toán 3']],
+  when:'Nhiều khách nhỏ, mỗi người giữ một tệp cố định, trưởng team cần xem cả team.',
+  pro:['Trưởng team thấy cả team trong một phòng ban','Thêm khách mới chỉ là thêm một công việc','Báo cáo của phòng ban là báo cáo của cả team'],
+  con:['Muốn báo cáo riêng từng nhân sự phải lọc theo người','Chuyển khách giữa hai team là chuyển sang phòng ban khác']},
+ {id:'pa3',name:'Mỗi tệp khách một Department',tag:'Phương án 3',
+  lead:'Mỗi tệp khách hàng là một Department. Trong đó mỗi nhân sự là một phòng ban. Mỗi khách là một công việc.',
+  chain:['Tệp khách hàng 1','Từng nhân sự: Lan','Mảng dịch vụ: Kế toán thuế','Từng khách: An Phát'],
+  views:[{hl:1,board:{t:'Nhân sự Lan',s:'Phòng ban',cols:['Khách hàng','Hạn gần nhất','Vấn đề hôm nay','Trạng thái'],
+   groups:[{g:'Kế toán thuế',rows:[['An Phát','20/11','Thiếu sao kê',['bad','Đang vướng']],['Bình Minh','25/11','Không có',['ok','Bình thường']]]},
+           {g:'Báo cáo tài chính',rows:[['Cát Tường','28/11','Chờ khách ký',['wait','Chờ khách']]]}]}}],
+  tree:[['d','Tệp khách hàng 1'],['p','Nhân sự Lan'],['p','Nhân sự Hải'],['p','Nhân sự Mai'],['d','Tệp khách hàng 2'],['p','Nhân sự Nam'],['p','Nhân sự Hà'],['d','Tệp khách hàng 3'],['p','Nhân sự Thu']],
+  when:'Khách muốn "mỗi người một tệp cố định", có nhiều tệp khách khác nhau.',
+  pro:['Đúng cách khách đang nghĩ: mỗi người một tệp','Mỗi người một phòng ban nên xem được ai đã hoàn thành việc của riêng người đó','Dựng nhanh, nhập từ file Excel hiện có'],
+  con:['Chuyển người phụ trách là chuyển cả khách sang phòng ban khác','Lãnh đạo muốn xem tổng phải mở từng phòng ban','Thanh bên dài khi có nhiều nhân sự']},
+ {id:'pa4',name:'Chia theo mảng dịch vụ',tag:'Phương án 4',
+  lead:'Mỗi mảng dịch vụ là một phòng ban. Bên trong chia nhóm công việc theo kỳ, mỗi khách là một công việc.',
+  chain:['Dịch vụ','Từng mảng: Kế toán thuế','Theo kỳ: Tháng 10','Từng khách: An Phát'],
+  views:[{hl:1,board:{t:'Kế toán thuế',s:'Phòng ban',cols:['Khách hàng','Phụ trách','Hạn','Trạng thái'],
+   groups:[{g:'Tháng 10',rows:[['An Phát','Lan','20/11',['run','Đang làm']],['Bình Minh','Hải','20/11',['wait','Chờ khách']]]},
+           {g:'Quý 3',rows:[['Cát Tường','Lan','30/11',['ok','Xong']]]}]}}],
+  tree:[['d','Dịch vụ'],['p','Kế toán thuế'],['p','Báo cáo tài chính'],['p','Đăng ký kinh doanh'],['p','Hóa đơn, chữ ký số'],['p','Bảo hiểm, tiền lương'],['p','Tư vấn thuế']],
+  when:'Công ty làm nhiều mảng, mỗi mảng có quy trình và team riêng.',
+  pro:['Quy trình từng mảng rõ ràng, dễ làm mẫu cho cả mảng','Quản lý mảng xem được toàn bộ mảng mình','Báo cáo của phòng ban là báo cáo của mảng'],
+  con:['Một khách dùng nhiều dịch vụ thì nằm ở nhiều phòng ban','Khó có cái nhìn trọn vẹn theo khách','Kết quả hoàn thành của từng nhân sự nằm rải rác nhiều phòng ban']},
+ {id:'pa5',name:'Kết hợp 3 Department',tag:'Phương án 5',
+  lead:'Tách ba Department: tệp khách hàng, báo cáo ngày và điều hành. Mỗi Department làm đúng một việc. Chọn từng khu vực bên dưới để xem.',
+  chain:['3 Department riêng','Nhân sự, team hoặc điều hành','Mảng dịch vụ hoặc theo ngày','Khách hoặc báo cáo của từng người'],
+  views:[
+   {label:'1. Tệp khách hàng',hl:1,board:{t:'Nhân sự Lan',s:'Phòng ban trong Department 1',cols:['Khách hàng','Hạn gần nhất','Vấn đề hôm nay','Trạng thái'],
+     groups:[{g:'Kế toán thuế',rows:[['An Phát','20/11','Thiếu sao kê',['bad','Đang vướng']],['Bình Minh','25/11','Không có',['ok','Bình thường']]]},
+             {g:'Báo cáo tài chính',rows:[['Cát Tường','28/11','Chờ khách ký',['wait','Chờ khách']]]}]}},
+   {label:'2. Báo cáo ngày',hl:4,board:{t:'Báo cáo ngày - Team 1',s:'Phòng ban trong Department 2',cols:['Công việc','Phụ trách','Chốt lúc','Trạng thái'],
+     groups:[{g:'Thứ Năm 12/11',rows:[['Báo cáo ngày - Lan','Lan','17:00',['ok','Đã gửi']],['Báo cáo ngày - Hải','Hải','17:00',['ok','Đã gửi']],['Báo cáo ngày - Mai','Mai','17:00',['bad','Chưa gửi']]]}]}},
+   {label:'3. Điều hành',hl:6,board:{t:'Bảng điều hành',s:'Phòng ban trong Department 3',cols:['Điều lãnh đạo cần biết','Số liệu mẫu','Xem ở đâu'],
+     groups:[{g:'Sáng thứ Năm',rows:[['Ai đã gửi báo cáo ngày','27 / 30','Báo cáo của Department 2'],['Khách đang vướng','6','Lọc tình trạng ở Department 1'],['Việc quá hạn','4','Tab Báo cáo của từng phòng ban']]}]}}],
+  tree:[['d','1. Tệp khách hàng'],['p','Nhân sự Lan'],['p','Nhân sự Hải'],['d','2. Báo cáo ngày'],['p','Báo cáo ngày - Team 1'],['d','3. Điều hành'],['p','Bảng điều hành']],
+  when:'30 nhân sự, vừa cần tệp khách cố định, vừa cần báo cáo ngày, vừa cần lãnh đạo xem tổng.',
+  pro:['Mỗi Department một mục đích, ít lẫn lộn','Xem ai đã hoàn thành việc ngay ở phòng ban của người đó','Lãnh đạo có nơi riêng để xem, báo cáo ngày không làm rối danh mục khách','Dễ mở rộng thêm team, thêm khách'],
+  con:['Dựng lâu hơn các phương án khác','Cần thống nhất cách liên kết giữa danh mục khách và báo cáo ngày','Cần người duy trì cấu hình sau bàn giao']}
+];
+
+var CMP = {
+ crit:['Dễ dựng nhanh','Lãnh đạo xem tổng','Xem ai đã hoàn thành việc','Đổi người phụ trách','Thêm khách mới','Hợp quy mô 30 người'],
+ sc:[[2,1,1,2,1,1],[2,2,2,2,3,2],[3,2,3,1,2,2],[2,2,1,2,2,1],[1,3,3,3,3,3]]
+};
+
+var DAILY = [
+ {n:'Cách A. Việc lặp mỗi ngày',d:'Mỗi người có một công việc tự tạo mỗi ngày. Bên trong là các mục cần trả lời.',
+  rows:[[1,'Khách nào có vấn đề hôm nay'],[1,'Hồ sơ còn thiếu'],[0,'Việc ngày mai']],
+  pro:'Ép đúng giờ chốt, dễ nhắc nhở',con:'Lãnh đạo phải gom từ nhiều công việc'},
+ {n:'Cách B. Ghi ngay trên khách',d:'Nhân sự bình luận trực tiếp trong công việc của từng khách khi có vấn đề.',
+  rows:[[1,'An Phát: thiếu sao kê, đã báo khách'],[1,'Bình Minh: chờ ký BCTC'],[0,'Cát Tường: bình thường']],
+  pro:'Lịch sử theo từng khách rõ ràng',con:'Khó tổng hợp theo ngày, dễ quên báo cáo'},
+ {n:'Cách C. Một biểu mẫu chung',d:'Mỗi người điền một biểu mẫu cuối ngày, kết quả gom về một nơi.',
+  rows:[[1,'Họ tên, ngày báo cáo'],[1,'Khách có vấn đề + loại vấn đề'],[0,'Việc ngày mai']],
+  pro:'Dễ tổng hợp, định dạng giống nhau',con:'Tách khỏi tệp khách'}
+];
+
+var ARCH=[
+ ['Tầng 1','Department','Ngăn tủ để gom các phòng ban và dự án cho gọn. Công việc không nằm ở đây, chỉ nằm ở các tầng bên dưới.','Chi nhánh Hà Nội','Tiêu đề viết hoa ở thanh bên trái','Tủ hồ sơ'],
+ ['Tầng 2','Phòng ban / Dự án','Nơi một đơn vị hay một mảng việc làm việc cùng nhau: có thành viên, có các tab Công việc, Thảo luận, Tài liệu, Báo cáo. Phòng ban hợp với việc chạy liên tục, dự án hợp với việc có điểm kết thúc.','Dự án Tòa nhà A','Mục bấm được ngay dưới tiêu đề Department','Cặp hồ sơ trong tủ'],
+ ['Tầng 3','Nhóm công việc','Hàng tiêu đề để gom các công việc cùng loại trong một phòng ban hoặc dự án.','Thiết kế','Hàng tiêu đề nền xám trong tab Công việc','Ngăn chia trong cặp'],
+ ['Tầng 4','Công việc','Một việc cụ thể, có người phụ trách, hạn và trạng thái.','Bản vẽ tầng 1','Từng dòng trong danh sách','Phiếu giao việc'],
+ ['Tầng 5','Việc con','Các bước nhỏ để hoàn thành một công việc.','Duyệt bản vẽ','Dòng thụt vào dưới công việc','Dòng tick trên phiếu']
+];
+// Sơ đồ cây dọc. spec: mảng 5 tầng, mỗi nút [tên, ô ngang, cha (chỉ số nút ở tầng trên) hoặc -1, 1 = đang mở / 0 = nhánh tương tự]
+var HD=['Department','Phòng ban / Dự án','Nhóm công việc','Công việc','Việc con'];
+function diaV(spec,label){
+  var W=150,H=34,GX=170,LX=168,RY=74,OY=24,e='',b='',lb='',cx=function(s){return LX+s*GX+W/2},ty=function(r){return OY+r*RY};
+  spec.forEach(function(row,r){
+    lb+='<text class="hd" x="4" y="'+(ty(r)+H/2-2)+'">Tầng '+(r+1)+'</text><text class="lv" x="4" y="'+(ty(r)+H/2+14)+'">'+esc(HD[r])+'</text>';
+    row.forEach(function(n){
+      if(r>0&&n[2]>=0){var p=spec[r-1][n[2]],x1=cx(p[1]),y1=ty(r-1)+H,x2=cx(n[1]),y2=ty(r),m=(y1+y2)/2;
+        e+='<path class="'+(n[3]?'hl':'')+'" d="M'+x1+' '+y1+'V'+m+'H'+x2+'V'+y2+'"/>'}
+      b+='<rect class="bx '+(n[3]?'hl':'dim')+'" x="'+(cx(n[1])-W/2)+'" y="'+ty(r)+'" width="'+W+'" height="'+H+'" rx="8"/>'+
+         '<text class="'+(n[3]?'':'dim')+'" x="'+cx(n[1])+'" y="'+(ty(r)+H/2+4.5)+'" text-anchor="middle">'+esc(n[0])+'</text>'})});
+  return '<div class="dia"><svg viewBox="0 0 '+(LX+4*GX)+' '+(OY+5*RY-30)+'" role="img" aria-label="'+esc(label)+'">'+lb+e+b+'</svg></div>';
+}
+function diaGen(){
+  return diaV([
+   [['Chi nhánh Hà Nội',0,-1,1],['Chi nhánh TP.HCM',2,-1,0]],
+   [['Dự án Tòa nhà A',0,0,1],['Dự án Tòa nhà B',1,0,0],['Dự án Nhà xưởng',2,1,0]],
+   [['Thiết kế',0,0,1],['Thi công',1,0,0]],
+   [['Bản vẽ tầng 1',0,0,1],['Bản vẽ tầng 2',1,0,0]],
+   [['Soạn bản vẽ',0,0,1],['Duyệt bản vẽ',1,0,1]]
+  ],'Sơ đồ cây năm tầng của Wework, ví dụ ngành xây dựng')+
+  '<p class="dleg">Ví dụ minh họa ngành xây dựng. Nhánh đậm là đường đi đang mở ra, nhánh nét đứt là các nhánh cùng cấp.</p>';
+}
+function vArch(){
+  var h='<div class="ph"><h2>Làm quen với Wework</h2><span class="tag">Kiến trúc phân tầng</span></div>'+
+  '<p class="lead">Wework tổ chức việc theo 5 tầng. Hình ví dụ lấy từ ngành xây dựng, không phải cách dựng của Khôi Nguyên. Cách nói nhanh: Department là tủ hồ sơ, phòng ban hoặc dự án là cặp hồ sơ trong tủ, nhóm công việc là ngăn chia trong cặp, công việc là phiếu giao việc.</p>'+diaGen()+'<div class="stair">';
+  ARCH.forEach(function(a){h+='<div class="st"><div class="nm"><small>'+a[0]+'</small><b>'+esc(a[1])+'</b><p class="ex" style="margin-top:4px">Giống như: '+esc(a[5])+'</p></div>'+
+   '<div><span class="lbl">Là gì</span><p>'+esc(a[2])+'</p></div>'+
+   '<div><span class="lbl">Ví dụ ở Khôi Nguyên</span><p><span class="eg">'+esc(a[3])+'</span></p><span class="lbl" style="margin-top:8px">Thấy ở đâu</span><p>'+esc(a[4])+'</p></div></div>'});
+  h+='</div><div class="g3"><div class="card"><h3>Đọc một đường đi từ trên xuống</h3><div class="path"><b>Chi nhánh Hà Nội</b><span class="a">›</span><b>Dự án Tòa nhà A</b><span class="a">›</span><b>Thiết kế</b><span class="a">›</span><b>Bản vẽ tầng 1</b><span class="a">›</span><b>Duyệt bản vẽ</b></div>'+
+  '<p class="ex" style="margin-top:8px">Báo cáo của Wework cho biết việc nào đúng hạn, trễ hạn, quá hạn hay đang xử lý, theo từng phòng ban, dự án hoặc thành viên.</p></div>'+
+  '<div class="card"><h3>Dùng hằng ngày chỉ cần 5 thao tác</h3><ul style="margin:0;padding-left:18px;display:grid;gap:5px"><li>Tạo công việc trong một nhóm công việc</li><li>Giao người phụ trách, đặt hạn và mức ưu tiên</li><li>Đổi trạng thái khi làm xong</li><li>Trao đổi và đính tài liệu ở tab Thảo luận, Tài liệu</li><li>Xem tab Báo cáo để biết việc nào đúng hạn, quá hạn</li></ul></div></div>';
+  return h;
+}
+var RV=0, DC=['#1f6feb','#0f8a5f','#6c4fd6','#3aa9c9'];
+// Hình dựng thử màn Báo cáo tổng hợp. Số liệu là ví dụ. Hàng: [tên, đúng hạn, trễ hạn, quá hạn, đang xử lý]
+var REP={
+ pa1:[{lab:'',dept:'Tất cả departments',tiles:[['Department','1'],['Phòng ban','40'],['Công việc','520'],['Thành viên','30']],
+  title:'Dự án và phòng ban (mỗi khách một dòng)',rows:[['An Phát',18,2,3,12],['Bình Minh',20,1,0,9],['Cát Tường',9,3,5,14],['Đông Á',15,0,1,6],['... 36 khách còn lại','','','','']],
+  donut:[['Khách hàng',100]],note:'Thấy ngay khách nào đang nhiều việc quá hạn. Một Department duy nhất nên biểu đồ theo Department chỉ có một mảnh.'}],
+ pa2:[{lab:'',dept:'Tất cả departments',tiles:[['Department','1'],['Phòng ban','3'],['Công việc','520'],['Thành viên','30']],
+  title:'Dự án và phòng ban (mỗi team một dòng)',rows:[['Team kế toán 1',150,9,12,62],['Team kế toán 2',142,7,10,58],['Team kế toán 3',138,11,14,66]],
+  donut:[['Khối kế toán',100]],note:'So sánh được giữa các team. Muốn xem từng nhân sự thì mở tab Báo cáo của team rồi lọc theo nhóm công việc (mỗi nhân sự một nhóm).'}],
+ pa3:[{lab:'',dept:'Tất cả departments',tiles:[['Department','3'],['Phòng ban','30'],['Công việc','520'],['Thành viên','30']],
+  title:'Dự án và phòng ban (mỗi nhân sự một dòng)',rows:[['Nhân sự Lan',62,4,6,30],['Nhân sự Hải',58,6,2,28],['Nhân sự Mai',49,2,9,35],['Nhân sự Nam',55,3,4,26],['... 26 nhân sự còn lại','','','','']],
+  donut:[['Tệp khách hàng 1',38],['Tệp khách hàng 2',35],['Tệp khách hàng 3',27]],note:'Mỗi nhân sự một dòng, và biểu đồ theo Department cho so sánh giữa các tệp khách. Lọc theo từng Department để chỉ xem một tệp.'}],
+ pa4:[{lab:'',dept:'Tất cả departments',tiles:[['Department','1'],['Phòng ban','6'],['Công việc','520'],['Thành viên','30']],
+  title:'Dự án và phòng ban (mỗi mảng dịch vụ một dòng)',rows:[['Kế toán thuế',160,8,11,70],['Báo cáo tài chính',90,5,9,40],['Đăng ký kinh doanh',40,1,2,12],['Hóa đơn, chữ ký số',55,2,1,20],['... 2 mảng còn lại','','','','']],
+  donut:[['Dịch vụ',100]],note:'Thấy mảng dịch vụ nào đang nghẽn. Kết quả theo từng nhân sự nằm ở bảng theo thành viên, gom từ mọi mảng.'}],
+ pa5:[{lab:'Department 1: Tệp khách hàng',dept:'1. Tệp khách hàng',tiles:[['Department','3'],['Phòng ban','31'],['Công việc','520'],['Thành viên','30']],
+   title:'Dự án và phòng ban (mỗi nhân sự một dòng)',rows:[['Nhân sự Lan',62,4,6,30],['Nhân sự Hải',58,6,2,28],['Nhân sự Mai',49,2,9,35],['... còn lại','','','','']],
+   donut:[['1. Tệp khách hàng',70],['2. Báo cáo ngày',28],['3. Điều hành',2]],note:'Lọc Department 1 để xem việc theo từng nhân sự, giống phương án 3.'},
+  {lab:'Department 2: Báo cáo ngày',dept:'2. Báo cáo ngày',tiles:[['Department','3'],['Phòng ban','2'],['Công việc','300'],['Thành viên','30']],
+   title:'Dự án và phòng ban (mỗi team một dòng)',rows:[['Báo cáo ngày - Team 1',270,0,12,0],['Báo cáo ngày - Team 2',255,0,25,0]],
+   donut:[['1. Tệp khách hàng',70],['2. Báo cáo ngày',28],['3. Điều hành',2]],note:'Công việc báo cáo ngày có hạn 17:00. Cột quá hạn chính là số báo cáo chưa gửi đúng giờ.'}]
+};
+function vRep(o){
+  var list=REP[o.id],r=list[Math.min(RV,list.length-1)];
+  var sw=list.length>1?'<div class="vw" role="group" aria-label="Chọn bộ lọc Department">'+list.map(function(x,i){return '<button type="button" data-r="'+i+'" aria-pressed="'+(i==Math.min(RV,list.length-1))+'">'+esc(x.lab)+'</button>'}).join('')+'</div>':'';
+  var f=['Từ 01/11 đến 12/11','Theo ngày tạo',r.dept,'Công việc và công việc con','Tất cả trạng thái'];
+  var tot=r.donut.reduce(function(s,x){return s+x[1]},0),acc=0,grad=r.donut.map(function(x,i){var a=acc/tot*360;acc+=x[1];return DC[i]+' '+a+'deg '+(acc/tot*360)+'deg'}).join(',');
+  return '<div class="rep"><div class="ph"><h2 style="font-size:19px">Báo cáo trên Wework</h2><span class="tag">Hình dựng thử · Báo cáo tổng hợp</span></div>'+
+  '<p class="lead">Màn Báo cáo tổng hợp nếu dựng theo phương án này. Số liệu là ví dụ.</p>'+sw+
+  '<div class="rf">'+f.map(function(t,i){return '<span'+(i==2?' class="on"':'')+'>'+esc(t)+'</span>'}).join('')+'</div>'+
+  '<div class="tiles">'+r.tiles.map(function(t){return '<div class="tile"><small>'+esc(t[0])+'</small><b>'+esc(t[1])+'</b></div>'}).join('')+'</div>'+
+  '<div class="rgrid"><div class="rc"><h4>'+esc(r.title)+'</h4><div class="tw"><table><thead><tr><th>Tên</th><th class="n">Đúng hạn</th><th class="n">Trễ hạn</th><th class="n">Quá hạn</th><th class="n">Đang xử lý</th></tr></thead><tbody>'+
+   r.rows.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td class="n g">'+x[1]+'</td><td class="n v">'+x[2]+'</td><td class="n r">'+x[3]+'</td><td class="n b">'+x[4]+'</td></tr>'}).join('')+'</tbody></table></div></div>'+
+  '<div class="rc"><h4>Theo Department</h4><div class="donut" style="background:conic-gradient('+grad+')" role="img" aria-label="Biểu đồ tỷ lệ công việc theo Department"></div><div class="lg">'+
+   r.donut.map(function(x,i){return '<div><i style="background:'+DC[i]+'"></i>'+esc(x[0])+' · '+x[1]+'%</div>'}).join('')+'</div></div></div>'+
+  '<p class="note">'+esc(r.note)+'</p></div>';
+}
+var TREE={
+ pa1:[[['Khách hàng',0,-1,1]],[['An Phát',0,0,1],['Bình Minh',1,0,0],['Cát Tường',2,0,0]],[['Kế toán thuế',0,0,1],['Báo cáo tài chính',1,0,0]],[['Kê khai GTGT T10',0,0,1],['Thu hóa đơn đầu vào',1,0,1]],[['Lập tờ khai',0,0,1],['Nộp tờ khai',1,0,1]]],
+ pa2:[[['Khối kế toán',0,-1,1]],[['Team kế toán 1',0,0,1],['Team kế toán 2',1,0,0]],[['Lan',0,0,1],['Hải',1,0,0]],[['An Phát',0,0,1],['Bình Minh',1,0,1]],[['Lập tờ khai',0,0,1],['Nộp tờ khai',1,0,1]]],
+ pa3:[[['Tệp khách hàng 1',0,-1,1],['Tệp khách hàng 2',2,-1,0]],[['Nhân sự Lan',0,0,1],['Nhân sự Hải',1,0,0],['Nhân sự Nam',2,1,0]],[['Kế toán thuế',0,0,1],['Báo cáo tài chính',1,0,0]],[['An Phát',0,0,1],['Bình Minh',1,0,1]],[['Kê khai GTGT T10',0,0,1],['Thu hóa đơn đầu vào',1,0,1]]],
+ pa4:[[['Dịch vụ',0,-1,1]],[['Kế toán thuế',0,0,1],['Báo cáo tài chính',1,0,0],['Đăng ký kinh doanh',2,0,0]],[['Tháng 10',0,0,1],['Tháng 11',1,0,0]],[['An Phát',0,0,1],['Bình Minh',1,0,1]],[['Kê khai GTGT',0,0,1],['Thu hóa đơn đầu vào',1,0,1]]],
+ pa5:[[['1. Tệp khách hàng',0,-1,1],['2. Báo cáo ngày',1,-1,1],['3. Điều hành',2,-1,1]],[['Nhân sự Lan',0,0,1],['Báo cáo ngày - Team 1',1,1,1],['Bảng điều hành',2,2,1]],[['Kế toán thuế',0,0,1],['Thứ Năm 12/11',1,0,1],['Sáng thứ Năm',2,0,1]],[['An Phát',0,0,1],['Báo cáo ngày - Lan',1,0,1],['Ai đã gửi báo cáo',2,0,1]],[['Kê khai GTGT T10',0,0,1],['Khách có vấn đề',1,0,1]]]
+};
+var TABS = [['arch','Làm quen với Wework'],['cmp','So sánh nhanh']].concat(OPTS.map(function(o,i){return [o.id,'PA'+(i+1)+' · '+o.name]})).concat([['sep',''],['daily','Báo cáo ngày']]);
+var $ = function(s){return document.querySelector(s)};
+var VIEW = 0;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function dots(n){var h='<span class="dots" aria-label="'+n+' trên 3">';for(var i=1;i<=3;i++)h+='<i class="'+(i<=n?'on':'')+'"></i>';return h+'</span>'}
+
+function vCmp(){
+  var h='<div class="ph"><h2>So sánh nhanh</h2><span class="tag">5 phương án</span></div><p class="lead">Mức phù hợp tham khảo, số chấm càng nhiều càng thuận lợi. Chọn từng phương án để xem hình dựng thử.</p>';
+  h+='<div class="cmp tw"><table><thead><tr><th>Tiêu chí</th>'+OPTS.map(function(o,i){return '<th'+(i==4?' class="rec"':'')+'>PA'+(i+1)+'</th>'}).join('')+'</tr></thead><tbody>';
+  CMP.crit.forEach(function(c,r){h+='<tr><td>'+c+'</td>'+CMP.sc.map(function(s,i){return '<td'+(i==4?' class="rec"':'')+'>'+dots(s[r])+'</td>'}).join('')+'</tr>'});
+  h+='</tbody></table></div>';
+  h+='<div class="g3" style="margin-top:16px">'+OPTS.map(function(o,i){return '<div class="card"><h3>PA'+(i+1)+'</h3><p><b>'+esc(o.name)+'</b></p><p class="ex" style="margin-top:6px">'+esc(o.when)+'</p></div>'}).join('')+'</div>';
+  return h;
+}
+
+function vOpt(o){
+  var v=o.views[Math.min(VIEW,o.views.length-1)];
+  var chain='<div class="chain">'+o.chain.map(function(c,i){return '<div class="lv"><small>'+LV[i]+'</small><b>'+esc(c)+'</b></div>'}).join('')+'</div>';
+  var sw=o.views.length>1?'<div class="vw" role="group" aria-label="Chọn khu vực">'+o.views.map(function(x,i){return '<button type="button" data-v="'+i+'" aria-pressed="'+(i==Math.min(VIEW,o.views.length-1))+'">'+esc(x.label)+'</button>'}).join('')+'</div>':'';
+  var side=o.tree.map(function(t,i){
+    if(t[0]=='d')return '<div class="it d">'+esc(t[1])+'</div>';
+    return '<div class="it'+(i==v.hl?' hl':'')+'"><span class="ic">'+esc(t[1].charAt(0).toUpperCase())+'</span>'+esc(t[1])+'</div>'}).join('');
+  var b=v.board,pill=function(p){return '<span class="pill '+p[0]+'">'+esc(p[1])+'</span>'};
+  var n=b.cols.length;
+  var tbl='<div class="tw"><table><thead><tr>'+b.cols.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>'+
+   b.groups.map(function(g){return '<tr class="gr"><td colspan="'+n+'">'+esc(g.g)+'</td></tr>'+g.rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+(Array.isArray(c)?pill(c):esc(c))+'</td>'}).join('')+'</tr>'}).join('')}).join('')+'</tbody></table></div>';
+  return '<div class="ph"><h2>'+esc(o.name)+'</h2><span class="tag">'+o.tag+'</span></div><p class="lead">'+esc(o.lead)+'</p>'+
+   '<div class="opt"><div><div class="ph" style="margin-bottom:6px"><span class="tag">Kiến trúc phân tầng của phương án này</span></div>'+diaV(TREE[o.id],'Sơ đồ cây năm tầng của '+o.name)+
+   '<p class="dleg">Nhánh đậm là ví dụ đã mở ra, nhánh nét đứt là các nhánh cùng cấp.</p>'+sw+'<div class="win" style="margin-top:16px"><div class="wbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:8px">Base Wework · Khôi Nguyên (hình dựng thử)</span></div>'+
+   '<div class="wbody"><div class="side">'+side+'</div><div class="main"><div class="mh"><b>'+esc(b.t)+'</b><span>'+esc(b.s)+'</span></div>'+tbl+'</div></div></div>'+
+   '<p class="note">Dữ liệu trong hình là ví dụ, chỉ để minh họa cách tổ chức. Thanh bên trái là các Department, bên dưới là phòng ban hoặc dự án. Hàng nền xám là nhóm công việc.</p></div>'+
+   '<div><div class="card"><h3>Hợp khi</h3><p>'+esc(o.when)+'</p></div>'+
+   '<div class="card pro"><h3>Điểm mạnh</h3><ul>'+o.pro.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'+
+   '<div class="card con"><h3>Điểm yếu</h3><ul>'+o.con.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div></div></div>'+vRep(o);
+}
+
+function vDaily(){
+  return '<div class="ph"><h2>Báo cáo hằng ngày</h2><span class="tag">3 cách làm</span></div><p class="lead">Báo cáo có sẵn của Wework đếm việc đúng hạn, trễ hạn, quá hạn, không đọc nội dung. Nội dung như khách nào đang vướng hay thiếu hồ sơ cần được ghi trong báo cáo ngày. Dùng được với bất kỳ phương án nào ở trên, chọn một cách hoặc kết hợp.</p><div class="g3">'+
+  DAILY.map(function(d){return '<div class="card"><h3>'+esc(d.n)+'</h3><p>'+esc(d.d)+'</p><div class="mini">'+
+    d.rows.map(function(r){return '<div class="r"><span class="cb'+(r[0]?' x':'')+'"></span>'+esc(r[1])+'</div>'}).join('')+'</div>'+
+    '<div class="card pro" style="border:0;padding:0"><ul><li>'+esc(d.pro)+'</li></ul></div><div class="card con" style="border:0;padding:0;margin-top:7px"><ul><li>'+esc(d.con)+'</li></ul></div></div>'}).join('')+'</div>';
+}
+
+function render(id){
+  var o=OPTS.filter(function(x){return x.id==id})[0];
+  $('#main').innerHTML= id=='arch'?vArch(): id=='cmp'?vCmp(): o?vOpt(o): vDaily();
+  document.querySelectorAll('#tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.id==id)});
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  CUR=id;
+}
+var CUR='cmp';
+$('#main').addEventListener('click',function(e){var b=e.target.closest('[data-v],[data-r]');if(!b)return;if(b.dataset.v!=null)VIEW=+b.dataset.v;else RV=+b.dataset.r;render(CUR)});
+var tabsEl=$('#tabs');
+TABS.forEach(function(t){
+  if(t[0]=='sep'){var s=document.createElement('span');s.className='sep';tabsEl.appendChild(s);return}
+  var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.id=t[0];b.textContent=t[1];
+  b.onclick=function(){VIEW=0;RV=0;render(t[0])};tabsEl.appendChild(b)});
+$('#theme').onclick=function(){
+  var r=document.documentElement,dark=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme=dark?'light':'dark'};
+var h=(location.hash||'').slice(1);
+render(TABS.some(function(t){return t[0]==h&&h!='sep'})?h:'arch');
+</script>
+
+</body>
+</html>
